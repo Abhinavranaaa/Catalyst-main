@@ -1,4 +1,6 @@
 import re
+from zoneinfo import ZoneInfo
+from django.utils import timezone
 from rest_framework.response import Response
 from rest_framework import status
 import jwt
@@ -9,6 +11,17 @@ THINK_BLOCK_PATTERN = re.compile(
     r"<think>.*?</think>",
     flags=re.IGNORECASE | re.DOTALL
 )
+
+INDIA_TZ = ZoneInfo("Asia/Kolkata")
+
+
+def india_today():
+    """
+    The calendar date in India time (IST, UTC+5:30), independent of the
+    server's clock — Cloud Run runs on UTC, so day-boundary checks must
+    never use timezone.now().date() directly.
+    """
+    return timezone.now().astimezone(INDIA_TZ).date()
 
 def remove_think_blocks(text: str) -> str:
     """

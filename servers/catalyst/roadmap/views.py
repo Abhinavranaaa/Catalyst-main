@@ -1,5 +1,4 @@
 from django.shortcuts import render
-from django.utils import timezone
 
 # Create your views here.
 from rest_framework.decorators import api_view
@@ -7,6 +6,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from roadmap.service.generate import generate_roadmap_json,fetchRoadmapJson,fetchRoadmapJob
 from roadmap.service.dailySessionGenerator import generate_daily_session, claim_generation_slot
+from catalyst.utils import india_today
 from roadmap.models import Roadmap, DailySession
 from practice.service.processSessionAttempts import (
     process_session_attempts,
@@ -193,27 +193,31 @@ def get_today_session(request):
         return Response({'error': 'Enrollment is paused'}, status=status.HTTP_403_FORBIDDEN)
 
     # Fast path: existing READY session — no generation needed.
-    # date__lte=today (not ==) on purpose: a session eagerly generated after
-    # a submit is dated scheduled_for (submitted session's date + 1), which
+    # available_on__lte=today (not ==) on purpose: a session eagerly generated
+    # after a submit is available from the day after that submission, which
     # may be in the past by the time the user actually returns if they skip
     # a day. It's still the right next session to serve. The upper bound
     # still matters — it stops a session generated ahead of time for
     # tomorrow from being served today, before the review screen below has
     # had a chance to show the user their just-completed session.
-    today = timezone.now().date()
+    #
+    # "Today" is always India time (india_today()), never the server clock —
+    # Cloud Run runs on UTC, so a bare timezone.now().date() would roll the
+    # day over hours early/late for users in India.
+    today = india_today()
     ready = DailySession.objects.filter(
-        enrollment=enrollment, status=DailySession.Status.READY, date__lte=today,
-    ).order_by("date").first()
+        enrollment=enrollment, status=DailySession.Status.READY, available_on__lte=today,
+    ).order_by("available_on").first()
     if ready:
         return Response(_build_session_response(ready.payload_json, ready, request.user), status=status.HTTP_200_OK)
 
-    # Already done today — don't regenerate, tell the frontend so it can
-    # offer to review the completed session or upsell premium (multiple
-    # sessions/day). Without this check the code below would try to
+    # Already done today (India date) — don't regenerate, tell the frontend so
+    # it can offer to review the completed session or upsell premium
+    # (multiple sessions/day). Without this check the code below would try to
     # generate a second session and collide with the DB's one-per-day
     # constraint on (user, subject, date).
     completed_today = DailySession.objects.filter(
-        enrollment=enrollment, date=today, status=DailySession.Status.COMPLETED,
+        enrollment=enrollment, session_date=today, status=DailySession.Status.COMPLETED,
     ).first()
     if completed_today:
         return Response(
@@ -238,7 +242,7 @@ def get_today_session(request):
         # (check again) or it's still in flight, in which case we just wait
         # for the next poll instead of starting another generation.
         ready = DailySession.objects.filter(
-            enrollment=enrollment, status=DailySession.Status.READY, date=today,
+            enrollment=enrollment, status=DailySession.Status.READY, available_on=today,
         ).first()
         if ready:
             return Response(_build_session_response(ready.payload_json, ready, request.user), status=status.HTTP_200_OK)

@@ -18,7 +18,7 @@ from catalyst.constants import (
     COLLECTION_NAME_CONSTANT, GROK_API_KEY, LLM_PROVIDER, GROK, OPENAI,
     OPENAI_API_KEY, SESSION_PLAN_PROMPT, LLM_MODEL_ROADMAP,
 )
-from catalyst.utils import remove_think_blocks
+from catalyst.utils import remove_think_blocks, india_today
 from practice.models import SessionAttempt
 from practice.service.sessionTopicAccuracy import get_session_topic_accuracy
 from question.models import Question
@@ -105,7 +105,7 @@ def claim_generation_slot(enrollment, date) -> Optional[DailySession]:
                 session_id=uuid.uuid4(),
                 status=DailySession.Status.IN_PROGRESS,
                 is_completed=False,
-                scheduled_for=date + timedelta(days=1),
+                available_on=date,
             )
     except IntegrityError:
         return None
@@ -131,7 +131,7 @@ def generate_daily_session(enrollment, date=None) -> tuple:
     """
     user_id = enrollment.user_id
     subject = enrollment.course
-    date = date or timezone.now().date()
+    date = date or india_today()
 
     session_row = DailySession.objects.filter(
         enrollment=enrollment, date=date, status=DailySession.Status.IN_PROGRESS,
@@ -274,7 +274,7 @@ def create_ready_session(enrollment, session_id: uuid.UUID, payload: dict, date)
         session_id=session_id,
         status=DailySession.Status.READY,
         is_completed=False,
-        scheduled_for=date + timedelta(days=1),
+        available_on=date,
     )
 
 

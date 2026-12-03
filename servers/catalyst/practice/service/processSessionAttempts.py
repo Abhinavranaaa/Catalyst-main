@@ -1,10 +1,12 @@
 import json
 import logging
+from datetime import timedelta
 from decimal import Decimal
 from django.db import transaction
 from django.utils import timezone
 from rest_framework.utils.encoders import JSONEncoder
 
+from catalyst.utils import india_today
 from practice.models import Answer, SessionAttempt
 from practice.service.sessionTopicAccuracy import (
     invalidate_session_topic_accuracy,
@@ -222,9 +224,12 @@ def process_session_attempts(
         session.session_started_at = session_started_at
         session.completion_accuracy = overall_accuracy
         session.completion_questions = answered_total
+        # SESS-01: the India calendar date of submission — source of truth for
+        # "completed today" / the daily cap, independent of this row's creation date.
+        session.session_date = india_today()
         session.save(update_fields=[
             "status", "is_completed", "completed_at", "session_started_at",
-            "completion_accuracy", "completion_questions",
+            "completion_accuracy", "completion_questions", "session_date",
         ])
 
     # Analytics (streak + heatmap) — uses Answer rows for continuity
@@ -233,14 +238,16 @@ def process_session_attempts(
 
     # Eagerly generate the next session so it's READY before the user's next
     # login, instead of making them wait on synchronous generation. Keyed off
-    # scheduled_for (this session's date + 1) rather than "tomorrow" so it
-    # stays correct even if the user skips days between sessions. Fired after
-    # the transaction above has committed, so the worker can see this row.
-    if session.enrollment_id and session.scheduled_for:
+    # session_date + 1 (the India date of this submission, plus a day) rather
+    # than "tomorrow" so it stays correct even if the user skips days between
+    # sessions. Fired after the transaction above has committed, so the
+    # worker can see this row.
+    if session.enrollment_id:
+        next_date = session.session_date + timedelta(days=1)
         try:
             from roadmap.tasks import generate_next_daily_session_task
             generate_next_daily_session_task.delay(
-                session.enrollment_id, session.scheduled_for.isoformat(),
+                session.enrollment_id, next_date.isoformat(),
             )
         except Exception:
             # Best-effort only — a broker hiccup here must never turn an

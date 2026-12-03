@@ -95,7 +95,12 @@ class DailySession(models.Model):
     # the same result later without recomputing drifting state (topic classifications etc).
     results_json = models.JSONField(null=True, blank=True)
     # SCHED-01: set at creation to date + 1 day (server time); null for rows created before this field existed.
+    # SESS-01: superseded by available_on — no longer read or written; column kept until the SESS-03 drop migration.
     scheduled_for = models.DateField(null=True, blank=True)
+    # SESS-01: the India calendar date from which a READY session may be shown; set at creation.
+    available_on = models.DateField(null=True, blank=True)
+    # SESS-01: the India calendar date the student submitted the session; set at submit.
+    session_date = models.DateField(null=True, blank=True)
     # MC-01: nullable during MC-00 backfill window; becomes load-bearing after MC-00.
     enrollment = models.ForeignKey(
         'enrollments.CourseEnrollment',
@@ -115,6 +120,8 @@ class DailySession(models.Model):
         ]
         indexes = [
             models.Index(fields=['user', 'date']),
+            models.Index(fields=['enrollment', 'status', 'available_on']),
+            models.Index(fields=['enrollment', 'session_date']),
         ]
 
 

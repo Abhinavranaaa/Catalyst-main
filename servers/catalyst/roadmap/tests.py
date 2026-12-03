@@ -1,8 +1,10 @@
 import uuid
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone as dt_timezone
 from types import SimpleNamespace
+from unittest.mock import patch
 from django.test import TestCase
 from django.utils import timezone
+from catalyst.utils import india_today
 from enrollments.models import CourseEnrollment
 from question.models import AttachmentType, Question, QuestionAttachment, QuestionSet
 from roadmap.models import DailySession, Roadmap, RoadmapQuestion
@@ -290,13 +292,13 @@ class SyncRoadmapJsonTest(TestCase):
 
 
 # ---------------------------------------------------------------------------
-# create_ready_session — SCHED-01
+# create_ready_session — SESS-01
 # ---------------------------------------------------------------------------
 
-class CreateReadySessionScheduledForTest(TestCase):
+class CreateReadySessionAvailableOnTest(TestCase):
 
-    def test_scheduled_for_is_set_to_tomorrow_server_date(self):
-        """A session created today via create_ready_session has scheduled_for == today + 1 day (server date)."""
+    def test_available_on_is_set_to_the_sessions_own_date(self):
+        """A session created via create_ready_session has available_on == its own date."""
         user = make_user()
         enrollment = CourseEnrollment.objects.create(user=user, course="Mathematics")
         today = timezone.now().date()
@@ -308,7 +310,43 @@ class CreateReadySessionScheduledForTest(TestCase):
             date=today,
         )
 
-        self.assertEqual(session.scheduled_for, today + timedelta(days=1))
+        self.assertEqual(session.available_on, today)
+
+
+# ---------------------------------------------------------------------------
+# india_today — SESS-01
+# ---------------------------------------------------------------------------
+
+class IndiaTodayTest(TestCase):
+    """
+    india_today() must always report the IST calendar date, regardless of
+    the server clock (Cloud Run runs on UTC) — so day-boundary checks never
+    drift against the server's midnight.
+    """
+
+    def _frozen_now(self, utc_dt):
+        return patch("django.utils.timezone.now", return_value=utc_dt)
+
+    def test_at_23_59_ist(self):
+        # 23:59 IST on 2026-01-15 == 18:29 UTC same day.
+        utc_dt = datetime(2026, 1, 15, 18, 29, tzinfo=dt_timezone.utc)
+        with self._frozen_now(utc_dt):
+            self.assertEqual(india_today(), datetime(2026, 1, 15).date())
+
+    def test_at_00_01_ist(self):
+        # 00:01 IST on 2026-01-16 == 18:31 UTC on 2026-01-15 — already rolled
+        # over to the 16th in India while the server's UTC date is still the 15th.
+        utc_dt = datetime(2026, 1, 15, 18, 31, tzinfo=dt_timezone.utc)
+        with self._frozen_now(utc_dt):
+            self.assertEqual(india_today(), datetime(2026, 1, 16).date())
+
+    def test_at_19_00_utc(self):
+        # 19:00 UTC on 2026-01-15 == 00:30 IST on 2026-01-16 — the India date
+        # has already rolled over while the server's UTC date has not.
+        utc_dt = datetime(2026, 1, 15, 19, 0, tzinfo=dt_timezone.utc)
+        with self._frozen_now(utc_dt):
+            self.assertEqual(india_today(), datetime(2026, 1, 16).date())
+            self.assertNotEqual(india_today(), utc_dt.date())
 
 
 # ---------------------------------------------------------------------------
