@@ -1,0 +1,31 @@
+{
+  "expect": { "path": "blocks[0].cells[0].body[0]", "code": "NESTED_TABLE" },
+  "doc": {
+    "v": 1,
+    "blocks": [
+      {
+        "t": "table",
+        "rows": 1,
+        "cols": 1,
+        "header_rows": 0,
+        "header_cols": 0,
+        "cells": [
+          {
+            "r": 0,
+            "c": 0,
+            "body": [
+              {
+                "t": "table",
+                "rows": 1,
+                "cols": 1,
+                "header_rows": 0,
+                "header_cols": 0,
+                "cells": [{ "r": 0, "c": 0, "body": [{ "t": "text", "value": "x" }] }]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

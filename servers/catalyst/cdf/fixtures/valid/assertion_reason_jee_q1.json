@@ -1,0 +1,33 @@
+{
+  "v": 1,
+  "blocks": [
+    {
+      "t": "statements",
+      "items": [
+        {
+          "label": "Assertion",
+          "body": [{ "t": "text", "value": "Diamond is harder than graphite." }]
+        },
+        {
+          "label": "Reason",
+          "body": [
+            {
+              "t": "text",
+              "value": "In diamond, each carbon atom is covalently bonded to four other carbon atoms in a rigid three-dimensional network."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "t": "list",
+      "ordered": true,
+      "items": [
+        [{ "t": "text", "value": "Both Assertion and Reason are true, and Reason is the correct explanation of Assertion." }],
+        [{ "t": "text", "value": "Both Assertion and Reason are true, but Reason is not the correct explanation of Assertion." }],
+        [{ "t": "text", "value": "Assertion is true, but Reason is false." }],
+        [{ "t": "text", "value": "Both Assertion and Reason are false." }]
+      ]
+    }
+  ]
+}

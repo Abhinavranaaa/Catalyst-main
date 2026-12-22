@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "blocks": [
+    {
+      "t": "image",
+      "asset": "asset_001",
+      "alt": "Diagram of a plant cell",
+      "fallback": "A labelled diagram of a plant cell showing the nucleus, cell wall and chloroplasts."
+    }
+  ]
+}

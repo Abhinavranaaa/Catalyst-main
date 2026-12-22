@@ -1,0 +1,4 @@
+{
+  "expect": { "path": "blocks[0].asset", "code": "BAD_ASSET_ID" },
+  "doc": { "v": 1, "blocks": [{ "t": "image", "asset": "bad id!", "alt": "x", "fallback": "y" }] }
+}

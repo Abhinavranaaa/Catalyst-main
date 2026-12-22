@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:catalyst:cdf:1",
+  "title": "Catalyst Content Document Format v1",
+  "type": "object",
+  "required": ["v", "blocks"],
+  "additionalProperties": false,
+  "properties": {
+    "v": { "const": 1 },
+    "blocks": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/block" }
+    }
+  },
+  "$defs": {
+    "block": {
+      "oneOf": [
+        { "$ref": "#/$defs/textBlock" },
+        { "$ref": "#/$defs/latexBlock" },
+        { "$ref": "#/$defs/imageBlock" },
+        { "$ref": "#/$defs/codeBlock" },
+        { "$ref": "#/$defs/listBlock" },
+        { "$ref": "#/$defs/sequenceBlock" },
+        { "$ref": "#/$defs/statementsBlock" },
+        { "$ref": "#/$defs/tableBlock" }
+      ]
+    },
+    "body": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/block" }
+    },
+    "textBlock": {
+      "type": "object",
+      "required": ["t", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "t": { "const": "text" },
+        "value": { "type": "string" }
+      }
+    },
+    "latexBlock": {
+      "type": "object",
+      "required": ["t", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "t": { "const": "latex" },
+        "value": { "type": "string" }
+      }
+    },
+    "imageBlock": {
+      "type": "object",
+      "required": ["t", "asset", "alt", "fallback"],
+      "additionalProperties": false,
+      "properties": {
+        "t": { "const": "image" },
+        "asset": { "type": "string" },
+        "alt": { "type": "string" },
+        "fallback": { "type": "string" }
+      }
+    },
+    "codeBlock": {
+      "type": "object",
+      "required": ["t", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "t": { "const": "code" },
+        "value": { "type": "string" },
+        "language": { "type": "string" }
+      }
+    },
+    "listBlock": {
+      "type": "object",
+      "required": ["t", "items"],
+      "additionalProperties": false,
+      "properties": {
+        "t": { "const": "list" },
+        "ordered": { "type": "boolean" },
+        "items": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/body" }
+        }
+      }
+    },
+    "sequenceBlock": {
+      "type": "object",
+      "required": ["t", "items"],
+      "additionalProperties": false,
+      "properties": {
+        "t": { "const": "sequence" },
+        "items": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/body" }
+        }
+      }
+    },
+    "statementsBlock": {
+      "type": "object",
+      "required": ["t", "items"],
+      "additionalProperties": false,
+      "properties": {
+        "t": { "const": "statements" },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["label", "body"],
+            "additionalProperties": false,
+            "properties": {
+              "label": { "type": "string" },
+              "body": { "$ref": "#/$defs/body" }
+            }
+          }
+        }
+      }
+    },
+    "tableBlock": {
+      "type": "object",
+      "required": ["t", "rows", "cols", "cells"],
+      "additionalProperties": false,
+      "properties": {
+        "t": { "const": "table" },
+        "rows": { "type": "integer" },
+        "cols": { "type": "integer" },
+        "header_rows": { "type": "integer" },
+        "header_cols": { "type": "integer" },
+        "caption": { "type": "string" },
+        "cells": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["r", "c", "body"],
+            "additionalProperties": false,
+            "properties": {
+              "r": { "type": "integer" },
+              "c": { "type": "integer" },
+              "rowspan": { "type": "integer" },
+              "colspan": { "type": "integer" },
+              "body": { "$ref": "#/$defs/body" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

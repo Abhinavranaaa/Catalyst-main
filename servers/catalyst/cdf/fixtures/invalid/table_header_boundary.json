@@ -1,0 +1,18 @@
+{
+  "expect": { "path": "blocks[0].cells[0]", "code": "TABLE_HEADER_BOUNDARY" },
+  "doc": {
+    "v": 1,
+    "blocks": [
+      {
+        "t": "table",
+        "rows": 2,
+        "cols": 1,
+        "header_rows": 1,
+        "header_cols": 0,
+        "cells": [
+          { "r": 0, "c": 0, "rowspan": 2, "body": [{ "t": "text", "value": "A" }] }
+        ]
+      }
+    ]
+  }
+}

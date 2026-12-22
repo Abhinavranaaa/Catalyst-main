@@ -1,0 +1,37 @@
+{
+  "v": 1,
+  "blocks": [
+    {
+      "t": "text",
+      "value": "Study the following two tables showing sales figures for 2019 and 2020, then answer the question below."
+    },
+    {
+      "t": "table",
+      "rows": 2,
+      "cols": 2,
+      "header_rows": 1,
+      "header_cols": 1,
+      "caption": "Sales 2019 (in lakhs)",
+      "cells": [
+        { "r": 0, "c": 0, "body": [{ "t": "text", "value": "City" }] },
+        { "r": 0, "c": 1, "body": [{ "t": "text", "value": "Sales" }] },
+        { "r": 1, "c": 0, "body": [{ "t": "text", "value": "Delhi" }] },
+        { "r": 1, "c": 1, "body": [{ "t": "text", "value": "120" }] }
+      ]
+    },
+    {
+      "t": "table",
+      "rows": 2,
+      "cols": 2,
+      "header_rows": 1,
+      "header_cols": 1,
+      "caption": "Sales 2020 (in lakhs)",
+      "cells": [
+        { "r": 0, "c": 0, "body": [{ "t": "text", "value": "City" }] },
+        { "r": 0, "c": 1, "body": [{ "t": "text", "value": "Sales" }] },
+        { "r": 1, "c": 0, "body": [{ "t": "text", "value": "Delhi" }] },
+        { "r": 1, "c": 1, "body": [{ "t": "text", "value": "150" }] }
+      ]
+    }
+  ]
+}

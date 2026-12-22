@@ -1,0 +1,7 @@
+{
+  "v": 1,
+  "blocks": [
+    { "t": "text", "value": "A fair die costs" },
+    { "t": "latex", "value": "\\$5" }
+  ]
+}
