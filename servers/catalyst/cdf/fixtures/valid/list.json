@@ -1,0 +1,13 @@
+{
+  "v": 1,
+  "blocks": [
+    {
+      "t": "list",
+      "ordered": false,
+      "items": [
+        [{ "t": "text", "value": "First point." }],
+        [{ "t": "text", "value": "Second point." }]
+      ]
+    }
+  ]
+}

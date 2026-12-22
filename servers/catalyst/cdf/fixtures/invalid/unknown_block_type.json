@@ -1,0 +1,4 @@
+{
+  "expect": { "path": "blocks[0]", "code": "UNKNOWN_BLOCK_TYPE" },
+  "doc": { "v": 1, "blocks": [{ "t": "video", "value": "x" }] }
+}

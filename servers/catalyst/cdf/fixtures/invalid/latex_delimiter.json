@@ -1,0 +1,4 @@
+{
+  "expect": { "path": "blocks[0].value", "code": "LATEX_DELIMITER" },
+  "doc": { "v": 1, "blocks": [{ "t": "latex", "value": "$x$" }] }
+}

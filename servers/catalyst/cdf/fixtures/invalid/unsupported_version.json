@@ -1,0 +1,4 @@
+{
+  "expect": { "path": "v", "code": "UNSUPPORTED_VERSION" },
+  "doc": { "v": 2, "blocks": [] }
+}

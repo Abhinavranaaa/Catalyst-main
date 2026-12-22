@@ -1,0 +1,4 @@
+{
+  "expect": { "path": "blocks[0].value", "code": "EMPTY_VALUE" },
+  "doc": { "v": 1, "blocks": [{ "t": "text", "value": "   " }] }
+}

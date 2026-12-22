@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "blocks": [
+    {
+      "t": "statements",
+      "items": [
+        {
+          "label": "Assertion",
+          "body": [{ "t": "text", "value": "Phenol decolourises bromine water without heating." }]
+        },
+        {
+          "label": "Reason",
+          "body": [{ "t": "text", "value": "The -OH group activates the benzene ring towards electrophilic substitution." }]
+        }
+      ]
+    }
+  ]
+}
