@@ -31,7 +31,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-dj%m-9=0b118+=&&_-c^dg1fd)n=h8_#a+&o5m3%7err!qg*%-'
+SECRET_KEY = config("DJANGO_SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
@@ -213,7 +213,7 @@ CACHES = {
         }
     }
 }
-CELERY_BROKER_URL = 'rediss://:ARgjAAIjcDEzYzUxODMxN2NlMDA0ZTBmYjQ5Y2RkNWU0Mzg5MzM3MnAxMA@dashing-monkfish-6179.upstash.io:6379/0'  
+CELERY_BROKER_URL = config("CELERY_BROKER_URL")
 CELERY_RESULT_BACKEND = 'django-db'
 INSTALLED_APPS += ['django_celery_results']
 INSTALLED_APPS += ['django_celery_beat']
@@ -314,6 +314,17 @@ GOOGLE_REDIRECT_URI = os.getenv("GOOGLE_REDIRECT_URI")
 FRONTEND_HOME = os.getenv("FRONTEND_HOME")
 FRONTEND_LOGIN_FAILED = os.getenv("FRONTEND_LOGIN_FAILED")
 JWT_EXP_SECONDS=3600
+JWT_SIGNING_KEY = config("JWT_SIGNING_KEY")
+if len(JWT_SIGNING_KEY) < 32:
+    raise Exception("JWT_SIGNING_KEY must be at least 32 characters.")
+
+# Google service account that Cloud Tasks uses to sign the OIDC token on task callbacks.
+TASKS_SA_EMAIL = os.getenv("TASKS_SA_EMAIL")
+
+# Field-level AES-256-GCM encryption key (64 hex chars = 32 bytes) and
+# separate HMAC-SHA256 key for deterministic exact-match lookup hashes.
+FIELD_ENCRYPTION_KEY = config("FIELD_ENCRYPTION_KEY")
+FIELD_HMAC_KEY = config("FIELD_HMAC_KEY")
 
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 USE_X_FORWARDED_HOST = True

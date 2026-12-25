@@ -1,6 +1,7 @@
 import uuid
 from django.db import models
 from users.models import User
+from catalyst.crypto import EncryptedJSONField
 
 
 class UserCourseProfile(models.Model):
@@ -15,7 +16,7 @@ class UserCourseProfile(models.Model):
         related_name='profile',
     )
     # {"processes": {"correct": 12, "attempted": 15, "mastery": "proficient"}, ...}
-    topic_accuracy = models.JSONField(default=dict)
+    topic_accuracy = EncryptedJSONField(default=dict)
     weekly_sessions_completed = models.IntegerField(default=0)
     weekly_accuracy = models.FloatField(null=True, blank=True)
     previous_week_accuracy = models.FloatField(null=True, blank=True)

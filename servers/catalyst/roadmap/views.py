@@ -38,8 +38,9 @@ from django.views.decorators.csrf import csrf_exempt
 from django.db import transaction
 from roadmap.models import RoadmapJob
 from catalyst.rate_limit.RateLimitExceeded import RateLimitExceeded
-from rest_framework.decorators import permission_classes
+from rest_framework.decorators import permission_classes, authentication_classes
 from rest_framework.permissions import IsAuthenticated
+from catalyst.task_auth import cloud_tasks_only
 from rest_framework.permissions import AllowAny
 
 
@@ -60,7 +61,7 @@ def getRoadmapJson(request):
     if not serializer.is_valid():
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
     try:
-        roadmapJson =fetchRoadmapJson(**serializer.validated_data)
+        roadmapJson =fetchRoadmapJson(request.user.id, **serializer.validated_data)
         logger.info("successfully fetched the roadmap json and processing the response")
         return Response(
             {
@@ -69,6 +70,8 @@ def getRoadmapJson(request):
             },
             status=status.HTTP_200_OK
         )
+    except Roadmap.DoesNotExist:
+        return Response({"error": "Roadmap not found"}, status=status.HTTP_404_NOT_FOUND)
     except Exception:
         logger.exception("Internal server error during roadmap fetch")
         return Response(
@@ -137,9 +140,11 @@ def generate_roadmap_view(request):
         )
     
 
-@api_view(['POST'])
 @csrf_exempt
+@api_view(['POST'])
+@authentication_classes([])
 @permission_classes([AllowAny])
+@cloud_tasks_only("ROADMAP_PROCESS_URL")
 def process_roadmap_task(request):
     data = json.loads(request.body)
     job_id = data["job_id"]
