@@ -1,0 +1,26 @@
+{
+  "v": 1,
+  "blocks": [
+    {
+      "t": "table",
+      "rows": 1,
+      "cols": 1,
+      "header_rows": 0,
+      "header_cols": 0,
+      "cells": [
+        {
+          "r": 0,
+          "c": 0,
+          "body": [
+            {
+              "t": "list",
+              "items": [
+                [{ "t": "latex", "value": "a^2 + b^2 = c^2" }]
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

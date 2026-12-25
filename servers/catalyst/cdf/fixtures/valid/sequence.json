@@ -1,0 +1,12 @@
+{
+  "v": 1,
+  "blocks": [
+    {
+      "t": "sequence",
+      "items": [
+        [{ "t": "text", "value": "Mix the reagents in a clean beaker." }],
+        [{ "t": "text", "value": "Heat the mixture to 60 degrees Celsius." }]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "expect": { "path": "blocks[0].grid[3][2]", "code": "TABLE_GAP" },
+  "doc": {
+    "v": 1,
+    "blocks": [
+      {
+        "t": "table",
+        "rows": 4,
+        "cols": 3,
+        "header_rows": 3,
+        "header_cols": 0,
+        "caption": "Quarterly results by region",
+        "cells": [
+          { "r": 0, "c": 0, "colspan": 3, "body": [{ "t": "text", "value": "Quarterly results" }] },
+          { "r": 1, "c": 0, "rowspan": 2, "body": [{ "t": "text", "value": "Region" }] },
+          { "r": 1, "c": 1, "body": [{ "t": "text", "value": "Q1" }] },
+          { "r": 1, "c": 2, "body": [{ "t": "text", "value": "Q2" }] },
+          { "r": 2, "c": 1, "body": [{ "t": "text", "value": "(revised)" }] },
+          { "r": 2, "c": 2, "body": [{ "t": "text", "value": "(revised)" }] },
+          { "r": 3, "c": 0, "body": [{ "t": "text", "value": "North" }] },
+          { "r": 3, "c": 1, "body": [{ "t": "text", "value": "120" }] }
+        ]
+      }
+    ]
+  }
+}

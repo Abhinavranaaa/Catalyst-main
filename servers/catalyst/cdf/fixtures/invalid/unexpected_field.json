@@ -1,0 +1,4 @@
+{
+  "expect": { "path": "blocks[0].extra", "code": "UNEXPECTED_FIELD" },
+  "doc": { "v": 1, "blocks": [{ "t": "text", "value": "hi", "extra": "nope" }] }
+}

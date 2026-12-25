@@ -1,0 +1,57 @@
+{
+  "expect": {
+    "path": "blocks[0].items[0][0].items[0][0].items[0][0].items[0][0].items[0][0].items[0][0]",
+    "code": "MAX_DEPTH"
+  },
+  "doc": {
+    "v": 1,
+    "blocks": [
+      {
+        "t": "list",
+        "items": [
+          [
+            {
+              "t": "list",
+              "items": [
+                [
+                  {
+                    "t": "list",
+                    "items": [
+                      [
+                        {
+                          "t": "list",
+                          "items": [
+                            [
+                              {
+                                "t": "list",
+                                "items": [
+                                  [
+                                    {
+                                      "t": "list",
+                                      "items": [
+                                        [
+                                          {
+                                            "t": "text",
+                                            "value": "deep"
+                                          }
+                                        ]
+                                      ]
+                                    }
+                                  ]
+                                ]
+                              }
+                            ]
+                          ]
+                        }
+                      ]
+                    ]
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+# Proves the cdf package's isolation: it installs only jsonschema in a
+# clean venv and runs its tests there, so an accidental Django import
+# fails the build instead of silently working because the rest of the
+# repo's dependencies happened to be on the path.
+
+name: CDF validator tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "servers/catalyst/cdf/**"
+      - ".github/workflows/cdf-tests.yml"
+  pull_request:
+    paths:
+      - "servers/catalyst/cdf/**"
+      - ".github/workflows/cdf-tests.yml"
+  workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: servers/catalyst
+
+jobs:
+  isolated-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install only cdf's dependency, in a clean venv
+        run: |
+          python -m venv .cdf-venv
+          .cdf-venv/bin/pip install --upgrade pip
+          .cdf-venv/bin/pip install -r cdf/requirements.txt
+
+      - name: Fail if cdf references Django anywhere
+        run: |
+          if grep -ri django cdf/; then
+            echo "cdf/ must never import or reference Django."
+            exit 1
+          fi
+
+      - name: Fail if Django is importable in the isolated venv
+        run: |
+          if .cdf-venv/bin/python -c "import django" 2>/dev/null; then
+            echo "Django should not be installed in this venv."
+            exit 1
+          fi
+
+      - name: Run the cdf test suite in the isolated venv
+        run: .cdf-venv/bin/python -m unittest discover -s cdf/tests -t .

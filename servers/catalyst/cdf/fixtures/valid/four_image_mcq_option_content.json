@@ -1,0 +1,47 @@
+{
+  "v": 1,
+  "blocks": [
+    {
+      "t": "text",
+      "value": "Bromine water is added dropwise to an aqueous solution of phenol. Which image best shows the result?"
+    },
+    {
+      "t": "list",
+      "ordered": false,
+      "items": [
+        [
+          {
+            "t": "image",
+            "asset": "jee_q155_opt_a",
+            "alt": "White precipitate forms immediately",
+            "fallback": "Option A: a white precipitate forms immediately in the flask."
+          }
+        ],
+        [
+          {
+            "t": "image",
+            "asset": "jee_q155_opt_b",
+            "alt": "Solution turns colourless with no precipitate",
+            "fallback": "Option B: the bromine water is decolourised with no precipitate."
+          }
+        ],
+        [
+          {
+            "t": "image",
+            "asset": "jee_q155_opt_c",
+            "alt": "No visible change",
+            "fallback": "Option C: no visible change is observed."
+          }
+        ],
+        [
+          {
+            "t": "image",
+            "asset": "jee_q155_opt_d",
+            "alt": "Solution turns a deeper brown",
+            "fallback": "Option D: the solution turns a deeper shade of brown."
+          }
+        ]
+      ]
+    }
+  ]
+}
