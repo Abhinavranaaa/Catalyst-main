@@ -5,6 +5,7 @@ from rest_framework.response import Response
 from rest_framework import status
 import jwt
 from rest_framework.exceptions import AuthenticationFailed
+from catalyst.auth_tokens import decode_jwt
 
 
 THINK_BLOCK_PATTERN = re.compile(
@@ -40,8 +41,8 @@ def authenticate(request)->str:
     if not token:
         raise AuthenticationFailed("Unauthenticated")
     try:
-        payload = jwt.decode(token, "secret", algorithms=["HS256"])
-    except jwt.ExpiredSignatureError:
+        payload = decode_jwt(token)
+    except jwt.InvalidTokenError:
         raise AuthenticationFailed("Unauthenticated")
 
     user_id = payload["id"]

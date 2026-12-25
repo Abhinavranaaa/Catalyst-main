@@ -1,5 +1,6 @@
 from django.shortcuts import render
-from rest_framework.decorators import api_view, permission_classes
+from rest_framework.decorators import api_view, permission_classes, authentication_classes
+from catalyst.task_auth import cloud_tasks_only
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from .models import WebPushSubscription
@@ -33,9 +34,11 @@ def save_push_subscription(request):
 def get_vapid_public_key(request):
     return Response({"vapidPublicKey": settings.VAPID_PUBLIC_KEY})
 
-@api_view(['GET'])
 @csrf_exempt
+@api_view(['GET'])
+@authentication_classes([])
 @permission_classes([AllowAny])
+@cloud_tasks_only("NOTIFICATION_TRIGGER_URL")
 def triggerNotifications(request):
     response = batchProcess(request)
     logger.info("batchProcess response: %s", response)
@@ -44,7 +47,9 @@ def triggerNotifications(request):
 
 @csrf_exempt
 @api_view(['POST'])
+@authentication_classes([])
 @permission_classes([AllowAny])
+@cloud_tasks_only("TASK_PROCESS_URL")
 def process_notification_batch(request):
     
     try:

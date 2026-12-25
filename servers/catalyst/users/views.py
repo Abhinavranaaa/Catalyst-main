@@ -31,6 +31,7 @@ from google.auth.transport import requests as grequests
 from datetime import timedelta
 from django.db import DatabaseError
 import os
+from catalyst.auth_tokens import create_jwt, decode_jwt
 
 # initialisation
 logger = logging.getLogger(__name__)
@@ -40,15 +41,6 @@ dashboard_service = DashBoardReadService(cache_service, builder)
 
 # Create your views here.
 
-
-def create_jwt(user_id):
-    payload = {
-        "id": user_id,
-        "exp": datetime.datetime.utcnow() + timedelta(minutes = 60),
-        "iat" : datetime.datetime.utcnow()
-    }
-
-    return jwt.encode(payload, "secret", algorithm="HS256")
 
 class RegisterView(APIView):
     permission_classes = [AllowAny]
@@ -112,7 +104,7 @@ class BaseAuthenticatedView(APIView):
             raise AuthenticationFailed("Unauthenticated")
 
         try:
-            payload = jwt.decode(token, "secret", algorithms=["HS256"])
+            payload = decode_jwt(token)
         except jwt.ExpiredSignatureError:
             raise AuthenticationFailed("Token expired")
         except jwt.InvalidTokenError:
@@ -438,7 +430,6 @@ def google_callback(request):
 
         try:
             token = create_jwt(user_id)
-            print(token)
         except Exception:
             logger.exception("JWT generation failed")
             return redirect(settings.FRONTEND_LOGIN_FAILED)

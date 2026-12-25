@@ -684,13 +684,13 @@ def sync_roadmap_json_with_question_status(
     return roadmap_json
 
 
-def fetchRoadmapJson(roadmap_id: str) -> Dict:
+def fetchRoadmapJson(user_id, roadmap_id: str) -> Dict:
     try:
         roadmap_uuid = uuid.UUID(roadmap_id)
     except (ValueError, TypeError):
         raise ValidationError(f"Invalid roadmap_id: {roadmap_id}")
 
-    roadmap = fetchRoadmap(roadmap_id=roadmap_uuid)
+    roadmap = fetchRoadmap(roadmap_id=roadmap_uuid, user_id=user_id)
     result = roadmap.generated_json
     result[ROADMAP_ID] = str(roadmap_uuid)
     return result
