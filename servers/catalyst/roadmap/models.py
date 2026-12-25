@@ -6,6 +6,7 @@ from django.contrib.postgres.fields import ArrayField
 from django.contrib.postgres.search import SearchVectorField
 from django.contrib.postgres.indexes import GinIndex
 from decimal import Decimal
+from catalyst.crypto import EncryptedJSONField
 
 class Roadmap(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -30,7 +31,7 @@ class Roadmap(models.Model):
             ("hard", "Hard"),
         ]
     )
-    generated_json = models.JSONField(blank=True, null=True)
+    generated_json = EncryptedJSONField(blank=True, null=True)
     search_vector_en = SearchVectorField(null=True)
     search_vector_smpl = SearchVectorField(null=True)
 
@@ -93,7 +94,7 @@ class DailySession(models.Model):
     completion_questions = models.IntegerField(null=True, blank=True)
     # DS-010: exact submit-time response payload, so the review screen can re-fetch
     # the same result later without recomputing drifting state (topic classifications etc).
-    results_json = models.JSONField(null=True, blank=True)
+    results_json = EncryptedJSONField(null=True, blank=True)
     # SCHED-01: set at creation to date + 1 day (server time); null for rows created before this field existed.
     # SESS-01: superseded by available_on — no longer read or written; column kept until the SESS-03 drop migration.
     scheduled_for = models.DateField(null=True, blank=True)
@@ -135,7 +136,7 @@ class RoadmapJob(models.Model):
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(User, on_delete=models.CASCADE)
-    input_data = models.JSONField()
+    input_data = EncryptedJSONField()
     status = models.CharField(
         max_length=20,
         choices=Status.choices,

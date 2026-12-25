@@ -32,6 +32,7 @@ from datetime import timedelta
 from django.db import DatabaseError
 import os
 from catalyst.auth_tokens import create_jwt, decode_jwt
+from catalyst.crypto import hmac_lookup
 
 # initialisation
 logger = logging.getLogger(__name__)
@@ -307,7 +308,7 @@ class SubscribeView(APIView):
         if not email:
             return Response({"message": "Email is required"}, status=status.HTTP_400_BAD_REQUEST)
 
-        if Subscriber.objects.filter(email=email).exists():
+        if Subscriber.objects.filter(email_hash=hmac_lookup(email)).exists():
             return Response({"message": "Email already subscribed"}, status=status.HTTP_409_CONFLICT)
 
         subscriber = Subscriber.objects.create(email=email)

@@ -321,5 +321,10 @@ if len(JWT_SIGNING_KEY) < 32:
 # Google service account that Cloud Tasks uses to sign the OIDC token on task callbacks.
 TASKS_SA_EMAIL = os.getenv("TASKS_SA_EMAIL")
 
+# Field-level AES-256-GCM encryption key (64 hex chars = 32 bytes) and
+# separate HMAC-SHA256 key for deterministic exact-match lookup hashes.
+FIELD_ENCRYPTION_KEY = config("FIELD_ENCRYPTION_KEY")
+FIELD_HMAC_KEY = config("FIELD_HMAC_KEY")
+
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 USE_X_FORWARDED_HOST = True

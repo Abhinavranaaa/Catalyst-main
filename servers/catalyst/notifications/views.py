@@ -1,6 +1,7 @@
 from django.shortcuts import render
 from rest_framework.decorators import api_view, permission_classes, authentication_classes
 from catalyst.task_auth import cloud_tasks_only
+from catalyst.crypto import hmac_lookup
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from .models import WebPushSubscription
@@ -18,12 +19,14 @@ logger = logging.getLogger(__name__)
 @permission_classes([AllowAny])
 def save_push_subscription(request):
     data = request.data
+    endpoint = data.get('endpoint')
     WebPushSubscription.objects.update_or_create(
-        endpoint=data.get('endpoint'),
+        endpoint_hash=hmac_lookup(endpoint),
         defaults={
-            'user'  : request.user,
-            'p256dh': data['keys']['p256dh'],
-            'auth': data['keys']['auth'],
+            'user'    : request.user,
+            'endpoint': endpoint,
+            'p256dh'  : data['keys']['p256dh'],
+            'auth'    : data['keys']['auth'],
         }
     )
     return Response({'status': 'ok'})
