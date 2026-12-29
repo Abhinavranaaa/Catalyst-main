@@ -1,5 +1,6 @@
 from django.db import transaction
 from ..models import UserDailyActivity
+from catalyst.utils import india_date
 from .analyticsUpdater import AnalyticsUpdater
 from django.db import IntegrityError
 
@@ -11,7 +12,8 @@ class DailyStatsUpdater(AnalyticsUpdater):
         if not attempts:
             return
 
-        today = attempts[0].answered_at.date()
+        # India date, same as the streak and DailySession.session_date.
+        today = india_date(attempts[0].answered_at)
         attempted = len(attempts)
         correct = sum(1 for a in attempts if a.is_correct)
         time_spent = sum(

@@ -377,11 +377,13 @@ class GetTodaySessionTests(TestCase):
     def _make_ready_session(self):
         import datetime
         from roadmap.models import DailySession
+        today = datetime.date.today()
         return DailySession.objects.create(
             user=self.user,
             enrollment=self.enrollment,
             subject='OS',
-            date=datetime.date.today(),
+            date=today,
+            available_on=today,
             payload_json={
                 "sessionId": "abc",
                 "subject": "OS",
@@ -429,7 +431,7 @@ class GetTodaySessionTests(TestCase):
         """If generation exceeds the timeout, endpoint returns 202 preparing."""
         import time as _time
 
-        def _slow_generate(enrollment):
+        def _slow_generate(enrollment, available_on=None, purpose=None):
             _time.sleep(15)  # longer than _SYNC_GEN_TIMEOUT_SECONDS=9
             return {}, None
 
@@ -443,7 +445,10 @@ class GetTodaySessionTests(TestCase):
             )
 
         self.assertEqual(resp.status_code, 202)
-        self.assertEqual(resp.json(), {'status': 'preparing'})
+        body = resp.json()
+        # SESS-03 added additive state fields to every branch; status is unchanged.
+        self.assertEqual(body['status'], 'preparing')
+        self.assertEqual(body['state'], 'preparing')
 
     def test_missing_enrollment_id_returns_400(self):
         resp = self.client.get('/api/sessions/today')

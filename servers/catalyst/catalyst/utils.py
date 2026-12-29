@@ -16,13 +16,18 @@ THINK_BLOCK_PATTERN = re.compile(
 INDIA_TZ = ZoneInfo("Asia/Kolkata")
 
 
+def india_date(moment):
+    """The India calendar date of an aware datetime."""
+    return moment.astimezone(INDIA_TZ).date()
+
+
 def india_today():
     """
     The calendar date in India time (IST, UTC+5:30), independent of the
     server's clock — Cloud Run runs on UTC, so day-boundary checks must
     never use timezone.now().date() directly.
     """
-    return timezone.now().astimezone(INDIA_TZ).date()
+    return india_date(timezone.now())
 
 def remove_think_blocks(text: str) -> str:
     """

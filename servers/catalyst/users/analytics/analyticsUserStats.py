@@ -1,5 +1,6 @@
 from .analyticsUpdater import AnalyticsUpdater
 from ..models import UserStats
+from catalyst.utils import india_date
 from datetime import timedelta
 import logging
 from django.db import IntegrityError
@@ -51,7 +52,9 @@ class AnalyticsUpdaterUserStats(AnalyticsUpdater):
 
     
     def _update_streak(self, stats, attempt):
-        today = attempt.answered_at.date()
+        # India date, matching DailySession.session_date: a UTC date rolls over at
+        # 05:30 IST and would count two sessions either side of it as two days.
+        today = india_date(attempt.answered_at)
         yesterday = today - timedelta(days=1)
 
         if stats.last_activity_date == today:

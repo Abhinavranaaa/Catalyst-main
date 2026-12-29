@@ -37,4 +37,7 @@ class RoadmapSerializer(serializers.ModelSerializer):
             return topics
 
         return random.sample(topics, 2)
-    
+
+
+class RequestAnotherSessionSerializer(serializers.Serializer):
+    enrollment_id = serializers.UUIDField()

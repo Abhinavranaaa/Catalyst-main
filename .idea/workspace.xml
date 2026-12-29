@@ -4,15 +4,17 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="346ef7fb-361c-4837-bbe6-36ebf939613a" name="Changes" comment="Made the dashboad view authenticated">
+    <list default="true" id="346ef7fb-361c-4837-bbe6-36ebf939613a" name="Changes" comment="python package to implement cdf">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/servers/catalyst/catalyst/settings.py" beforeDir="false" afterPath="$PROJECT_DIR$/servers/catalyst/catalyst/settings.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/servers/catalyst/roadmap/views.py" beforeDir="false" afterPath="$PROJECT_DIR$/servers/catalyst/roadmap/views.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="EmbeddingIndexingInfo">
+    <option name="cachedIndexableFilesCount" value="332" />
+    <option name="fileBasedEmbeddingIndicesEnabled" value="true" />
   </component>
   <component name="Git.Settings">
     <option name="RECENT_BRANCH_BY_REPOSITORY">
@@ -41,8 +43,8 @@
 }</component>
   <component name="GithubPullRequestsUISettings">{
   &quot;selectedUrlAndAccountId&quot;: {
-    &quot;url&quot;: &quot;git@github.com:Abhinavranaaa/Catalyst-main.git&quot;,
-    &quot;accountId&quot;: &quot;e2bb492b-6587-4ef0-881b-3a0a923bfd06&quot;
+    &quot;url&quot;: &quot;https://github.com/Abhinavranaaa/Catalyst-main.git&quot;,
+    &quot;accountId&quot;: &quot;36572b4a-601a-4eae-a3fb-092fc5515c54&quot;
   },
   &quot;recentNewPullRequestHead&quot;: {
     &quot;server&quot;: {
@@ -55,6 +57,69 @@
     &quot;repository&quot;: &quot;Catalyst-main&quot;
   }
 }</component>
+  <component name="McpProjectServerCommands">
+    <commands />
+    <urls />
+  </component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.255406946279744" />
+      <entry key="MS500" value="2.311789867870253" />
+      <entry key="S2" value="7.116857933351387" />
+      <entry key="S5" value="11.187724137442824" />
+      <entry key="S10" value="13.303599945525946" />
+      <entry key="S30" value="15.026513471277623" />
+      <entry key="S60" value="15.503196236784655" />
+      <entry key="M2" value="15.749024939216747" />
+      <entry key="M5" value="15.898984817357128" />
+      <entry key="M10" value="15.949387575699037" />
+      <entry key="M15" value="15.96623503992853" />
+      <entry key="M30" value="15.98310584334603" />
+      <entry key="H1" value="15.991758629512134" />
+      <entry key="H2" value="16.031155165866267" />
+      <entry key="H4" value="16.4586366861867" />
+      <entry key="D1" value="21.402101523400667" />
+      <entry key="W1" value="44.725237660384764" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="0.0" />
+      <entry key="S60" value="0.0" />
+      <entry key="M2" value="0.0" />
+      <entry key="M5" value="0.0" />
+      <entry key="M10" value="0.0" />
+      <entry key="M15" value="0.0" />
+      <entry key="M30" value="0.0" />
+      <entry key="H1" value="0.0" />
+      <entry key="H2" value="0.0" />
+      <entry key="H4" value="0.0" />
+      <entry key="D1" value="0.0" />
+      <entry key="W1" value="0.0" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="1.1696928266988258" />
+      <entry key="MS500" value="2.2793277723178806" />
+      <entry key="S2" value="7.092906987882004" />
+      <entry key="S5" value="11.173105496463448" />
+      <entry key="S10" value="13.295014393794075" />
+      <entry key="S30" value="15.023309197267901" />
+      <entry key="S60" value="15.501547000123358" />
+      <entry key="M2" value="15.748188197137903" />
+      <entry key="M5" value="15.898647164983544" />
+      <entry key="M10" value="15.949218253050907" />
+      <entry key="M15" value="15.966122047549803" />
+      <entry key="M30" value="15.983049291777668" />
+      <entry key="H1" value="15.991730339601833" />
+      <entry key="H2" value="16.031140994871066" />
+      <entry key="H4" value="16.458629463321195" />
+      <entry key="D1" value="21.402100086131146" />
+      <entry key="W1" value="44.725237339317076" />
+    </decayedShown>
+  </component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 6
 }</component>
@@ -63,31 +128,31 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "Django Server.Catalyst.executor": "Run",
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RunOnceActivity.OpenDjangoStructureViewOnStart": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.pycharm.django.structure.promotion.once.per.project": "true",
-    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
-    "git-widget-placeholder": "CORS",
-    "junie.onboarding.icon.badge.shown": "true",
-    "last_opened_file_path": "/Users/sakshamlall/Documents/Projects/backend/servers/catalyst",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "npm.start.executor": "Run",
-    "to.speed.mode.migration.done": "true",
-    "ts.external.directory.path": "/Applications/PyCharm.app/Contents/plugins/javascript-plugin/jsLanguageServicesImpl/external",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Django Server.Catalyst.executor&quot;: &quot;Run&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.OpenDjangoStructureViewOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.pycharm.django.structure.promotion.once.per.project&quot;: &quot;true&quot;,
+    &quot;SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;multiple-sessions&quot;,
+    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/Users/sakshamlall/Documents/Projects/backend/servers/catalyst&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;npm.start.executor&quot;: &quot;Run&quot;,
+    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;/Applications/PyCharm.app/Contents/plugins/javascript-plugin/jsLanguageServicesImpl/external&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$/servers/catalyst" />
@@ -104,11 +169,11 @@
         <env name="PYTHONUNBUFFERED" value="1" />
       </envs>
       <option name="SDK_HOME" value="" />
-      <option name="SDK_NAME" value="Python 3.12 (Catalyst) (2)" />
       <option name="WORKING_DIRECTORY" value="" />
       <option name="IS_MODULE_SDK" value="false" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="DEBUG_JUST_MY_CODE" value="true" />
       <EXTENSION ID="net.ashald.envfile">
         <option name="IS_ENABLED" value="false" />
         <option name="IS_SUBST" value="false" />
@@ -119,6 +184,7 @@
           <ENTRY IS_ENABLED="true" PARSER="runconfig" IS_EXECUTABLE="false" />
         </ENTRIES>
       </EXTENSION>
+      <option name="RUN_TOOL" value="" />
       <option name="launchJavascriptDebuger" value="false" />
       <option name="port" value="8000" />
       <option name="host" value="" />
@@ -143,6 +209,8 @@
       <option name="IS_MODULE_SDK" value="false" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="DEBUG_JUST_MY_CODE" value="true" />
+      <option name="RUN_TOOL" value="" />
       <option name="launchJavascriptDebuger" value="false" />
       <option name="port" value="8000" />
       <option name="host" value="" />
@@ -171,6 +239,8 @@
     </list>
     <recent_temporary>
       <list>
+        <item itemvalue="npm.start" />
+        <item itemvalue="npm.start" />
         <item itemvalue="npm.start" />
       </list>
     </recent_temporary>
@@ -224,7 +294,31 @@
       <option name="project" value="LOCAL" />
       <updated>1758206715915</updated>
     </task>
-    <option name="localTasksCounter" value="4" />
+    <task id="LOCAL-00004" summary="new course added">
+      <option name="closed" value="true" />
+      <created>1791367785303</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1791367785303</updated>
+    </task>
+    <task id="LOCAL-00005" summary="flow for 1 session a day">
+      <option name="closed" value="true" />
+      <created>1796311544093</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1796311544093</updated>
+    </task>
+    <task id="LOCAL-00006" summary="python package to implement cdf">
+      <option name="closed" value="true" />
+      <created>1797936949122</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1797936949122</updated>
+    </task>
+    <option name="localTasksCounter" value="7" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -233,6 +327,10 @@
   <component name="VcsManagerConfiguration">
     <MESSAGE value="minor changes" />
     <MESSAGE value="Made the dashboad view authenticated" />
-    <option name="LAST_COMMIT_MESSAGE" value="Made the dashboad view authenticated" />
+    <MESSAGE value="new course added" />
+    <MESSAGE value="flow for 1 session a day" />
+    <MESSAGE value="python package to implement cdf" />
+    <MESSAGE value="Merge main into multiple-sessions&#10;&#10;Relink roadmap/0027_normalize_legacy_in_progress_claims after main's&#10;roadmap/0027_alter_dailysession_results_json_and_more so the migration&#10;graph has a single leaf.&#10;&#10;Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com&gt;" />
+    <option name="LAST_COMMIT_MESSAGE" value="Merge main into multiple-sessions&#10;&#10;Relink roadmap/0027_normalize_legacy_in_progress_claims after main's&#10;roadmap/0027_alter_dailysession_results_json_and_more so the migration&#10;graph has a single leaf.&#10;&#10;Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com&gt;" />
   </component>
 </project>

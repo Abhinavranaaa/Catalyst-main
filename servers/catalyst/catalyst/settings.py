@@ -242,6 +242,17 @@ RAZORPAY_KEY_SECRET = config("RAZORPAY_KEY_SECRET")
 # webhook URL — not the same value as RAZORPAY_KEY_SECRET.
 RAZORPAY_WEBHOOK_SECRET = config("RAZORPAY_WEBHOOK_SECRET")
 
+# PAY-16: kill switch for new subscriptions. Defaults to "off" when unset —
+# a live Razorpay key reaching an environment must never be enough on its
+# own to let a real charge happen; this has to be flipped on deliberately.
+# "off" / "allowlist" / "on". Gates create_subscription only — the webhook
+# and subscription_status endpoints always process regardless of mode, and
+# SESS-04's release endpoint doesn't consult this at all.
+PAYMENTS_MODE = config("PAYMENTS_MODE", default="off")
+PAYMENTS_ALLOWLIST = frozenset(
+    uid.strip() for uid in config("PAYMENTS_ALLOWLIST", default="").split(",") if uid.strip()
+)
+
 # Your sending email constant (used in your send method)
 CATALYST_EMAIL = DEFAULT_FROM_EMAIL
 
