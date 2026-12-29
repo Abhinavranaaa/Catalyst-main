@@ -69,10 +69,17 @@ class RoadmapQuestion(models.Model):
 class DailySession(models.Model):
 
     class Status(models.TextChoices):
+        GENERATING = "GENERATING", "Generating"
         READY = "READY", "Ready"
         IN_PROGRESS = "IN_PROGRESS", "In Progress"
         COMPLETED = "COMPLETED", "Completed"
         SUPERSEDED = "SUPERSEDED", "Superseded"
+
+    # SESS-01 revision: statuses that count as "this enrollment has an open
+    # session slot" — generation claims, pre-generated-but-unreleased rows,
+    # and in-progress attempts. Exactly one may exist per enrollment at a
+    # time (see one_open_session_per_enrollment below).
+    OPEN_STATUSES = (Status.GENERATING, Status.READY, Status.IN_PROGRESS)
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(User, on_delete=models.CASCADE)
@@ -113,10 +120,15 @@ class DailySession(models.Model):
     class Meta:
         db_table = 'daily_sessions'
         constraints = [
+            # SESS-01 revision: replaces unique_daily_session_per_subject
+            # (user, subject, date) — that constraint blocked a premium
+            # student's extra session for the same date. The real invariant
+            # is "one open slot per enrollment at a time", regardless of date.
             models.UniqueConstraint(
-                fields=['user', 'subject', 'date'],
-                name='unique_daily_session_per_subject'
-            )
+                fields=['enrollment'],
+                condition=models.Q(status__in=['GENERATING', 'READY', 'IN_PROGRESS']),
+                name='one_open_session_per_enrollment',
+            ),
         ]
         indexes = [
             models.Index(fields=['user', 'date']),

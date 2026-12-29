@@ -12,8 +12,13 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
+from payments.kill_switch import payments_enabled_for_user
 from payments.models import Plan, ProcessedWebhookEvent, Subscription
-from payments.razorpay_client import get_razorpay_client
+from payments.razorpay_client import (
+    PlanModeMismatchError,
+    assert_plan_mode_matches_active_key,
+    get_razorpay_client,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -32,11 +37,27 @@ def _parse_timestamp(unix_ts):
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def create_subscription(request):
+    # PAY-16 kill switch: checked first, before even validating plan_id, so
+    # a disabled checkout always responds the same way regardless of what's
+    # in the request body. Only gates new subscriptions — never the webhook
+    # or status endpoints, and never SESS-04's release endpoint.
+    if not payments_enabled_for_user(request.user.id):
+        return Response(
+            {"error": "payments_disabled", "code": "payments_disabled"},
+            status=status.HTTP_503_SERVICE_UNAVAILABLE,
+        )
+
     plan_id = request.data.get("plan_id")
     if not plan_id:
         return Response({"error": "plan_id is required"}, status=status.HTTP_400_BAD_REQUEST)
 
     plan = get_object_or_404(Plan, id=plan_id, is_active=True)
+
+    try:
+        assert_plan_mode_matches_active_key(plan)
+    except PlanModeMismatchError:
+        logger.error("Plan mode mismatch for plan %s — refusing to create subscription", plan.id)
+        return Response({"error": "plan_mode_mismatch"}, status=status.HTTP_409_CONFLICT)
 
     razorpay_client = get_razorpay_client()
     try:

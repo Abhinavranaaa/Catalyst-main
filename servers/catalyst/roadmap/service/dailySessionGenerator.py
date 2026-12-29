@@ -19,11 +19,25 @@ from catalyst.constants import (
     OPENAI_API_KEY, SESSION_PLAN_PROMPT, LLM_MODEL_ROADMAP,
 )
 from catalyst.utils import remove_think_blocks, india_today
+from payments.policy import can_release_extra, course_access_allowed
 from practice.models import SessionAttempt
 from practice.service.sessionTopicAccuracy import get_session_topic_accuracy
 from question.models import Question
 from roadmap.models import DailySession
 from roadmap.service.generate import parse_llm_response_to_json
+
+# SESS-01 revision: why a GENERATING claim is reclaimed rather than trusted
+# forever — a worker can die mid-generation (OOM, deploy restart) and leave
+# a GENERATING row nobody will ever finalize. 120s is comfortably above the
+# normal LLM+embedding generation time but still short enough that a student
+# isn't stuck behind a dead claim for long.
+_STALE_GENERATION_SECONDS = 120
+
+# generate_daily_session's `purpose` values — informational (logging/future
+# analytics) only; the generation logic itself is identical across all three.
+PURPOSE_NEXT_DAY = "NEXT_DAY"
+PURPOSE_FALLBACK = "FALLBACK"
+PURPOSE_EXTRA = "EXTRA"
 
 logger = logging.getLogger(__name__)
 
@@ -80,19 +94,33 @@ _DIFFICULTY_LABEL = {"new": "easy", "weakness": "mixed", "review": "medium", "ad
 
 # ── Public entry point ────────────────────────────────────────────────────────
 
+def reclaim_stale_generation(enrollment) -> None:
+    """
+    Supersede a GENERATING row that's been open for longer than
+    _STALE_GENERATION_SECONDS, so a dead worker's abandoned claim doesn't
+    block this enrollment forever. Safe to call unconditionally before every
+    claim attempt — a no-op when there's no stale row.
+    """
+    cutoff = timezone.now() - timedelta(seconds=_STALE_GENERATION_SECONDS)
+    DailySession.objects.filter(
+        enrollment=enrollment, status=DailySession.Status.GENERATING, generated_at__lt=cutoff,
+    ).update(status=DailySession.Status.SUPERSEDED)
+
+
 def claim_generation_slot(enrollment, date) -> Optional[DailySession]:
     """
-    Atomically claim the right to generate today's session for this enrollment.
+    Atomically claim the right to generate a session for this enrollment.
 
-    Backed by the unique_daily_session_per_subject constraint on
-    (user, subject, date): only one caller can win the INSERT for a given
-    date, so concurrent requests (e.g. rapid polling from the frontend while
-    generation is slow) can detect an in-flight generation instead of each
-    kicking off their own redundant LLM + embedding pipeline.
+    Backed by the one_open_session_per_enrollment partial unique constraint:
+    only one caller can win the INSERT while this enrollment has an open
+    row (GENERATING/READY/IN_PROGRESS), so concurrent requests (e.g. rapid
+    polling from the frontend while generation is slow) can detect an
+    in-flight generation instead of each kicking off their own redundant
+    LLM + embedding pipeline.
 
-    Returns the claimed IN_PROGRESS row, or None if a session for this date
-    already exists in any status (another request is already generating it,
-    or one is already READY/COMPLETED).
+    Returns the claimed GENERATING row, or None if an open row for this
+    enrollment already exists (another request is already generating it,
+    or one is already READY/IN_PROGRESS) — the loser path, no LLM call made.
     """
     try:
         with transaction.atomic():
@@ -103,7 +131,7 @@ def claim_generation_slot(enrollment, date) -> Optional[DailySession]:
                 date=date,
                 payload_json={},
                 session_id=uuid.uuid4(),
-                status=DailySession.Status.IN_PROGRESS,
+                status=DailySession.Status.GENERATING,
                 is_completed=False,
                 available_on=date,
             )
@@ -111,56 +139,126 @@ def claim_generation_slot(enrollment, date) -> Optional[DailySession]:
         return None
 
 
-def generate_daily_session(enrollment, date=None) -> tuple:
+def generate_daily_session(enrollment, available_on=None, purpose=PURPOSE_FALLBACK) -> tuple:
     """
-    Fills in and finalizes the IN_PROGRESS session row claimed via
-    claim_generation_slot() for this enrollment/date.
+    Single entry point for generating a session. `purpose` is one of
+    PURPOSE_NEXT_DAY / PURPOSE_FALLBACK / PURPOSE_EXTRA (informational).
 
-    `date` defaults to today (the normal lazy-generation call from
+    `available_on` defaults to today (the normal lazy-generation call from
     get_today_session). Callers pre-generating a future/past-due date
-    (e.g. the eager next-session task fired right after a submit) pass it
-    explicitly.
+    (e.g. the eager next-session task fired right after a submit, or an
+    EXTRA session released by a premium student) pass it explicitly.
 
-    Always leaves that row in a terminal state before returning: READY on
-    success, or deleted on failure. This matters even when the caller (the
-    sync-generation-with-timeout view) has already given up and moved on —
-    without this cleanup, a failure here would otherwise be silently
-    swallowed (nothing re-collects this thread's exception once the request
-    that spawned it has already returned) and the stuck IN_PROGRESS row
-    would block every future generation attempt for this date.
+    Refuses to spend an LLM call — and claims no row at all — when the
+    enrollment's course access has lapsed (PAY-05). Returns (None, None) in
+    that case, same shape as the "someone else already claimed it" loser
+    path below, so callers only need one branch for "no session, try later
+    or tell the user why".
+
+    Always leaves the claimed row in a terminal state before returning:
+    READY on success, or deleted on failure — but only if it's still the row
+    THIS call claimed (see the conditional finalize/delete below). This
+    matters even when the caller (the sync-generation-with-timeout view) has
+    already given up and moved on — without this cleanup, a failure here
+    would otherwise be silently swallowed (nothing re-collects this thread's
+    exception once the request that spawned it has already returned) and a
+    stuck GENERATING row would block every future generation attempt for
+    this enrollment.
     """
     user_id = enrollment.user_id
     subject = enrollment.course
-    date = date or india_today()
+    available_on = available_on or india_today()
 
-    session_row = DailySession.objects.filter(
-        enrollment=enrollment, date=date, status=DailySession.Status.IN_PROGRESS,
+    if not course_access_allowed(user_id, subject):
+        logger.info(
+            "Session generation refused — course access lapsed enrollment=%s purpose=%s",
+            enrollment.id, purpose,
+        )
+        return None, None
+
+    reclaim_stale_generation(enrollment)
+
+    existing_open = DailySession.objects.filter(
+        enrollment=enrollment, status__in=DailySession.OPEN_STATUSES,
     ).first()
+    if existing_open is not None:
+        if existing_open.status == DailySession.Status.READY:
+            return existing_open.payload_json, existing_open
+        # GENERATING (another caller just claimed it) or IN_PROGRESS (student
+        # is mid-attempt) — loser path, no LLM call.
+        return None, None
+
+    session_row = claim_generation_slot(enrollment, available_on)
     if session_row is None:
-        # Not pre-claimed by a caller (e.g. invoked directly outside the
-        # normal view flow) — claim it now so the rest of this function has
-        # a row to fill in and finalize.
-        existing = DailySession.objects.filter(enrollment=enrollment, date=date).first()
-        if existing:
-            return existing.payload_json, existing
-        session_row = claim_generation_slot(enrollment, date)
-        if session_row is None:
-            existing = DailySession.objects.filter(enrollment=enrollment, date=date).first()
-            if existing:
-                return existing.payload_json, existing
-            raise RuntimeError(f"Could not claim a session slot for enrollment={enrollment.id}")
+        # Lost the race between the check above and the claim INSERT.
+        existing_open = DailySession.objects.filter(
+            enrollment=enrollment, status__in=DailySession.OPEN_STATUSES,
+        ).first()
+        if existing_open is not None and existing_open.status == DailySession.Status.READY:
+            return existing_open.payload_json, existing_open
+        return None, None
 
     try:
-        return _build_and_finalize_session(enrollment, session_row, user_id, subject, date)
+        return _build_and_finalize_session(
+            enrollment, session_row, user_id, subject, available_on,
+        )
     except Exception:
         logger.exception(
-            "Daily session generation failed enrollment=%s session_id=%s — releasing claimed slot",
-            enrollment.id, session_row.session_id,
+            "Daily session generation failed enrollment=%s session_id=%s purpose=%s — releasing claimed slot",
+            enrollment.id, session_row.session_id, purpose,
         )
+        # Only delete if it's still the GENERATING row we claimed — a
+        # reclaimed-as-stale claim must not be resurrected or double-deleted.
         DailySession.objects.filter(
-            pk=session_row.pk, status=DailySession.Status.IN_PROGRESS,
+            pk=session_row.pk, status=DailySession.Status.GENERATING,
         ).delete()
         raise
+
+
+def release_extra_session(user, enrollment) -> tuple:
+    """
+    SESS-01 revision: the only way an EXTRA (premium, beyond-the-regular-one)
+    session gets served. Never creates a READY row directly — either
+    releases a pre-generated next-day row early, reports an in-flight
+    generation, or hands off to generate_daily_session(purpose=EXTRA).
+
+    Returns (status, session_or_none):
+      ("locked", None)        — policy check failed (see reason via
+                                 can_release_extra if the caller needs it)
+      ("preparing", None)     — a GENERATING row is already in flight, now
+                                 dated today
+      ("ready", DailySession) — a session is available now (released or
+                                 freshly generated)
+    """
+    today = india_today()
+
+    ok, _reason = can_release_extra(user.id, enrollment)
+    if not ok:
+        return "locked", None
+
+    # A claim abandoned by a dead worker must not answer "preparing" forever.
+    reclaim_stale_generation(enrollment)
+
+    # An in-flight generation is pulled forward to today, so it can be started
+    # as soon as it finishes. Checked before READY: one that finishes between
+    # the two queries is released below instead.
+    if DailySession.objects.filter(
+        enrollment=enrollment, status=DailySession.Status.GENERATING,
+    ).update(available_on=today):
+        return "preparing", None
+
+    # Double-tap safe: a second call matches no future-dated row and returns
+    # the same, already released session.
+    ready = DailySession.objects.filter(enrollment=enrollment, status=DailySession.Status.READY)
+    ready.filter(available_on__gt=today).update(available_on=today)
+    session = ready.first()
+    if session is not None:
+        return "ready", session
+
+    _payload, session = generate_daily_session(enrollment, available_on=today, purpose=PURPOSE_EXTRA)
+    if session is None:
+        return "preparing", None
+    return "ready", session
 
 
 def _build_and_finalize_session(enrollment, session_row, user_id, subject, today) -> tuple:
@@ -243,39 +341,23 @@ def _build_and_finalize_session(enrollment, session_row, user_id, subject, today
         "focusAreas": focus_areas,
     }
 
+    # Conditional on status=GENERATING: if this row was reclaimed as stale
+    # while the LLM call above was still running, a plain save() here would
+    # resurrect it as READY after another caller has already moved past it.
+    # The conditional update makes that a silent no-op instead — the LLM
+    # work is wasted but no incorrect state is written.
     session_row.payload_json = payload
     session_row.status = DailySession.Status.READY
-    session_row.save(update_fields=["payload_json", "status"])
-    return payload, session_row
-
-
-def create_ready_session(enrollment, session_id: uuid.UUID, payload: dict, date) -> DailySession:
-    """
-    Enforce the one-READY-per-enrollment invariant, then create the new session.
-    Any existing READY session for this enrollment is superseded first.
-    """
-    existing_ready = DailySession.objects.filter(
-        enrollment=enrollment, status=DailySession.Status.READY
-    ).first()
-    if existing_ready:
+    updated = DailySession.objects.filter(
+        pk=session_row.pk, status=DailySession.Status.GENERATING,
+    ).update(payload_json=payload, status=DailySession.Status.READY)
+    if not updated:
         logger.warning(
-            "Superseding stale READY session for enrollment=%s old_session_id=%s",
-            enrollment.id, existing_ready.session_id,
+            "Generation finished after slot was reclaimed as stale — discarding enrollment=%s session_id=%s",
+            enrollment.id, session_row.session_id,
         )
-        existing_ready.status = DailySession.Status.SUPERSEDED
-        existing_ready.save(update_fields=["status"])
-
-    return DailySession.objects.create(
-        enrollment=enrollment,
-        user_id=enrollment.user_id,
-        subject=enrollment.course,
-        date=date,
-        payload_json=payload,
-        session_id=session_id,
-        status=DailySession.Status.READY,
-        is_completed=False,
-        available_on=date,
-    )
+        return None, None
+    return payload, session_row
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────

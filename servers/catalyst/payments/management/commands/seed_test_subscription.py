@@ -23,8 +23,13 @@ class Command(BaseCommand):
             raise CommandError("user_id is required")
 
         plan, plan_created = Plan.objects.get_or_create(
-            razorpay_plan_id="test_plan_placeholder",
-            defaults={"name": "Test Plan", "price": 0},
+            plan_key="test_placeholder",
+            mode="test",
+            defaults={
+                "razorpay_plan_id": "test_plan_placeholder",
+                "name": "Test Plan",
+                "amount_paise": 0,
+            },
         )
 
         subscription, sub_created = Subscription.objects.get_or_create(
