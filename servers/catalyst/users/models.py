@@ -2,6 +2,7 @@ from django.db import models
 from django.contrib.auth.models import AbstractUser
 from django.contrib.postgres.fields import ArrayField
 from django.db.models import Count, OuterRef
+from catalyst.crypto import EncryptedJSONField, EncryptedTextField, hmac_lookup
 
 # Create your models here.
 
@@ -13,7 +14,7 @@ class UserProfileManager(models.Manager):
         return self.get_queryset().with_computed_fields()
     
 class User(AbstractUser):
-    name = models.CharField(max_length=255)
+    name = EncryptedTextField()
     email = models.EmailField(max_length=255, unique=True)
     password = models.CharField(max_length=255)
     auth_provider = models.CharField(max_length=255,default="PLATFORM")
@@ -51,28 +52,20 @@ class UserProfileQuerySet(models.QuerySet):
 class UserProfile( models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE,related_name='profile', primary_key=True)
     learning_streak = models.IntegerField(blank=True, null=True)
-    bio = models.TextField(max_length=500, blank=True, null=True)
-    phone = models.CharField(max_length=20, blank=True, null=True)
+    bio = EncryptedTextField(blank=True, null=True)
+    phone = EncryptedTextField(blank=True, null=True)
     profile_image = models.ImageField(
         upload_to='profile_images/',
         default='profile_images/default.jpg',
         blank=True,
         null=True
     )
-    strong_topics = ArrayField(
-        base_field=models.TextField(),
-        default=list,
-        blank=True,
-    )
-    weak_topics = ArrayField(
-        base_field=models.TextField(),
-        default=list,
-        blank=True,
-    )
+    strong_topics = EncryptedJSONField(default=list, blank=True)
+    weak_topics = EncryptedJSONField(default=list, blank=True)
     average_accuracy = models.FloatField(blank=True, null=True)
     avg_difficulty = models.FloatField(blank=True, null=True)
     average_time_per_question = models.FloatField(blank=True, null=True)
-    taste_keywords_list = models.JSONField(default=list, blank=True)
+    taste_keywords_list = EncryptedJSONField(default=list, blank=True)
     primary_goal_onboarding = models.CharField(
         max_length=26,
         default="other",
@@ -86,7 +79,7 @@ class UserProfile( models.Model):
         ]
     )
     daily_target_time = models.IntegerField(blank=True, null=True)
-    embedding_list = models.JSONField(default=list, blank=True)
+    embedding_list = EncryptedJSONField(default=list, blank=True)
     created_at = models.DateTimeField(auto_now_add=True, blank=True, null=True)
     modified_at = models.DateTimeField(auto_now=True, blank=True, null=True)
     objects = UserProfileManager()
@@ -119,8 +112,13 @@ class UserDailyActivity(models.Model):
         ]
 
 class Subscriber(models.Model):
-    email = models.EmailField(unique=True)
+    email = EncryptedTextField()
+    email_hash = models.CharField(max_length=64, unique=True, null=True, blank=True, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    def save(self, *args, **kwargs):
+        self.email_hash = hmac_lookup(self.email)
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.email

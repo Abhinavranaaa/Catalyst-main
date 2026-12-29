@@ -1,5 +1,7 @@
 from django.shortcuts import render
-from rest_framework.decorators import api_view, permission_classes
+from rest_framework.decorators import api_view, permission_classes, authentication_classes
+from catalyst.task_auth import cloud_tasks_only
+from catalyst.crypto import hmac_lookup
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from .models import WebPushSubscription
@@ -17,12 +19,14 @@ logger = logging.getLogger(__name__)
 @permission_classes([AllowAny])
 def save_push_subscription(request):
     data = request.data
+    endpoint = data.get('endpoint')
     WebPushSubscription.objects.update_or_create(
-        endpoint=data.get('endpoint'),
+        endpoint_hash=hmac_lookup(endpoint),
         defaults={
-            'user'  : request.user,
-            'p256dh': data['keys']['p256dh'],
-            'auth': data['keys']['auth'],
+            'user'    : request.user,
+            'endpoint': endpoint,
+            'p256dh'  : data['keys']['p256dh'],
+            'auth'    : data['keys']['auth'],
         }
     )
     return Response({'status': 'ok'})
@@ -33,9 +37,11 @@ def save_push_subscription(request):
 def get_vapid_public_key(request):
     return Response({"vapidPublicKey": settings.VAPID_PUBLIC_KEY})
 
-@api_view(['GET'])
 @csrf_exempt
+@api_view(['GET'])
+@authentication_classes([])
 @permission_classes([AllowAny])
+@cloud_tasks_only("NOTIFICATION_TRIGGER_URL")
 def triggerNotifications(request):
     response = batchProcess(request)
     logger.info("batchProcess response: %s", response)
@@ -44,7 +50,9 @@ def triggerNotifications(request):
 
 @csrf_exempt
 @api_view(['POST'])
+@authentication_classes([])
 @permission_classes([AllowAny])
+@cloud_tasks_only("TASK_PROCESS_URL")
 def process_notification_batch(request):
     
     try:

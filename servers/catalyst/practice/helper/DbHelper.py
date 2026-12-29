@@ -25,11 +25,15 @@ def fetchRoadmapAttempts(roadmap)->list:
         logger.exception("Exception e: %s, occured while fetching from db",e)
         raise
 
-def fetchRoadmap(roadmap_id):
+def fetchRoadmap(roadmap_id, user_id):
     try:
-        roadmap = Roadmap.objects.filter(id=roadmap_id).first()
+        roadmap = Roadmap.objects.filter(id=roadmap_id, user_id=user_id).first()
+        if roadmap is None:
+            raise Roadmap.DoesNotExist(f"Roadmap {roadmap_id} not found for user {user_id}")
         logger.info("Successfully fetched roadmap")
         return roadmap
+    except Roadmap.DoesNotExist:
+        raise
     except Exception as e:
         logger.exception("Exception e: %s, occured while fetching from db",e)
         raise

@@ -7,6 +7,7 @@ from rest_framework.authentication import BaseAuthentication
 from rest_framework.exceptions import AuthenticationFailed
 from django.conf import settings
 from users.models import User
+from catalyst.auth_tokens import decode_jwt
 
 logger = logging.getLogger(__name__)
 
@@ -61,11 +62,7 @@ class CookieJWTAuthentication(BaseAuthentication):
             return None
 
         try:
-            payload = jwt.decode(
-                token,
-                "secret",
-                algorithms=["HS256"]
-            )
+            payload = decode_jwt(token)
         except jwt.ExpiredSignatureError:
             # treat as anonymous
             return None

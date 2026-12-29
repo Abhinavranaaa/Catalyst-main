@@ -8,6 +8,7 @@ from rest_framework.exceptions import AuthenticationFailed
 import jwt
 from .serializers import PostUsrAttemptSerializer
 from .service import processAttempts
+from roadmap.models import Roadmap
 import time
 
 # Create your views here.
@@ -35,6 +36,9 @@ def postUserAttempt(request):
         )
         
     
+    except Roadmap.DoesNotExist:
+        return Response({"error": "Roadmap not found"}, status=status.HTTP_404_NOT_FOUND)
+
     except ValueError as ve:
         logger.warning(f"Business validation error: {ve}")
         return Response(

@@ -2,6 +2,7 @@ import uuid
 
 from django.contrib.postgres.fields import ArrayField
 from django.db import models
+from catalyst.crypto import EncryptedTextField
 
 
 class Bookmark(models.Model):
@@ -20,7 +21,7 @@ class Bookmark(models.Model):
     user_id = models.CharField(max_length=255)
     question_id = models.UUIDField()
     reason = models.CharField(max_length=30, choices=REASON_CHOICES)
-    reason_text = models.TextField(null=True, blank=True)
+    reason_text = EncryptedTextField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -49,7 +50,7 @@ class FlagSubmission(models.Model):
         models.CharField(max_length=50, choices=CATEGORY_CHOICES),
         default=list,
     )
-    description = models.TextField(null=True, blank=True)
+    description = EncryptedTextField(null=True, blank=True)
     status = models.CharField(max_length=20, default="open")
     created_at = models.DateTimeField(auto_now_add=True)
 

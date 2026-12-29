@@ -30,7 +30,7 @@ def processAttempts(
     roadmap_id:str,
     attempts: list[dict]
 )->dict:
-    roadmap = fetchRoadmap(roadmap_id=roadmap_id)
+    roadmap = fetchRoadmap(roadmap_id=roadmap_id, user_id=user_id)
     roadmap_questions = fetchRoadmapQuestions(roadmap_id)
     question_map = {rq.question.id: rq.question for rq in roadmap_questions}
 

@@ -21,7 +21,7 @@ def noop(apps, schema_editor):
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('roadmap', '0026_dailysession_available_on_dailysession_session_date_and_more'),
+        ('roadmap', '0027_alter_dailysession_results_json_and_more'),
     ]
 
     operations = [
